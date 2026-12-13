@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trámites RDI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --bg:#F4F6F5; --panel:#FFFFFF; --ink:#16201A; --muted:#5B6B61; --line:#DCE3DE;
+  --brand:#2E9E44; --brand-ink:#FFFFFF; --brand-soft:#E3F4E6;
+  --verde:#1E8E3E; --verde-bg:#E3F4E6; --amarillo:#9A6700; --amarillo-bg:#FFF4D6;
+  --rojo:#C62828; --rojo-bg:#FDE7E7; --gris:#5B6B61; --gris-bg:#EEF1EF;
+  --focus:#1F6FEB; --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1512; --panel:#18211C; --ink:#E7EEE9; --muted:#9DB0A4; --line:#2B3830;
+    --brand:#3FBF5A; --brand-ink:#0B130E; --brand-soft:#1D3424;
+    --verde:#5FD37A; --verde-bg:#173322; --amarillo:#F2C14E; --amarillo-bg:#3A2F12;
+    --rojo:#FF7B72; --rojo-bg:#3D1A1A; --gris:#9DB0A4; --gris-bg:#232E27; --focus:#58A6FF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1512; --panel:#18211C; --ink:#E7EEE9; --muted:#9DB0A4; --line:#2B3830;
+  --brand:#3FBF5A; --brand-ink:#0B130E; --brand-soft:#1D3424;
+  --verde:#5FD37A; --verde-bg:#173322; --amarillo:#F2C14E; --amarillo-bg:#3A2F12;
+  --rojo:#FF7B72; --rojo-bg:#3D1A1A; --gris:#9DB0A4; --gris-bg:#232E27; --focus:#58A6FF;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0 0 .5rem;line-height:1.2}
+h1{font-size:1.4rem} h2{font-size:1.15rem} h3{font-size:1rem}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.oculto{display:none!important}
+
+header.barra{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--brand);color:var(--brand-ink);
+  display:grid;place-items:center;font:700 16px Outfit,sans-serif;flex:none}
+.titulo{flex:1;min-width:0}
+.titulo b{display:block;font-family:Outfit,sans-serif;font-size:1.05rem}
+.titulo small{color:var(--muted)}
+.usuario{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.usuario strong{color:var(--ink)}
+
+.layout{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:calc(100vh - 59px)}
+nav.menu{background:var(--panel);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:4px}
+nav.menu button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:500}
+nav.menu button[aria-current="page"]{background:var(--brand-soft);color:var(--ink);font-weight:600}
+main{padding:20px;max-width:1100px;width:100%;min-width:0}
+
+.tarjeta{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.fila{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.entre{justify-content:space-between}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+label.campo{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);font-weight:500}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:40px;width:100%}
+textarea{min-height:70px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.btn.primario{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.peligro{background:var(--rojo-bg);border-color:var(--rojo);color:var(--rojo)}
+.btn.chico{padding:5px 10px;min-height:32px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted)} .chico{font-size:.85rem}
+
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.verde{background:var(--verde-bg);color:var(--verde)}
+.amarillo{background:var(--amarillo-bg);color:var(--amarillo)}
+.rojo{background:var(--rojo-bg);color:var(--rojo)}
+.pendiente{background:var(--gris-bg);color:var(--gris)}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+tr.clic{cursor:pointer} tr.clic:hover td{background:var(--brand-soft)}
+
+.req{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.req-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.pasos{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.paso{font-size:.78rem;padding:4px 10px;border-radius:999px;background:var(--gris-bg);color:var(--muted)}
+.paso.hecho{background:var(--brand-soft);color:var(--ink)}
+.paso.actual{background:var(--brand);color:var(--brand-ink)}
+.aviso{border-left:4px solid var(--amarillo);background:var(--amarillo-bg);padding:10px 12px;border-radius:8px;margin-bottom:12px}
+.aviso.error{border-color:var(--rojo);background:var(--rojo-bg)}
+.aviso.ok{border-color:var(--verde);background:var(--verde-bg)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:10px;z-index:50;max-width:calc(100% - 32px)}
+
+dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);max-width:440px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgb(0 0 0 / .45)}
+
+.login{max-width:380px;margin:8vh auto;padding:0 16px}
+
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr}
+  nav.menu{position:fixed;bottom:0;left:0;right:0;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:6px;z-index:10}
+  nav.menu button{text-align:center;font-size:.75rem;padding:8px 6px;flex:1}
+  main{padding:16px 16px 90px}
+  .usuario span.rol{display:none}
+  table.responsiva thead{display:none}
+  table.responsiva tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+  table.responsiva td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}
+  table.responsiva tbody th{display:none}
+  table.responsiva td::before{content:attr(data-th);color:var(--muted);font-size:.8rem;font-weight:600}
+}
+
+/* Documento imprimible */
+#impresion{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  body > *:not(#impresion){display:none!important}
+  #impresion{display:block}
+  @page{size:letter;margin:16mm}
+}
+.doc{font-family:Arial,sans-serif;color:#000;background:#fff;max-width:720px;margin:0 auto}
+.doc table.cab{border:1px solid #000;width:100%;border-collapse:collapse}
+.doc table.cab td{border:1px solid #000;padding:6px 8px;vertical-align:middle}
+.doc .logo-doc{font:700 34px Outfit,sans-serif;color:#111}
+.doc .logo-doc span{color:#2E9E44}
+.doc .lema{color:#2E9E44;font-style:italic;font-size:13px}
+.doc .consec{color:#C62828;font-size:26px;font-weight:700;text-align:right}
+.doc .cuerpo{padding:24px 8px;font-size:16px;line-height:1.7}
+.doc .firma{margin-top:40px;text-align:center}
+.doc .firma .linea{border-top:1px solid #000;width:260px;margin:0 auto 4px}
+.doc .pie{border-top:4px solid #2E9E44;margin-top:28px;padding-top:8px;font-size:11px;display:flex;justify-content:space-between;gap:12px}
+.doc .verif{display:flex;gap:12px;align-items:center;font-size:11px;margin-top:16px}
+.doc table.lista{width:100%;border-collapse:collapse;font-size:12px}
+.doc table.lista td,.doc table.lista th{border:1px solid #999;padding:4px 6px;text-align:left}
+</style>
+</head>
+<body>
+
+<div id="pantallaLogin" class="login oculto">
+  <div class="tarjeta">
+    <div class="fila" style="margin-bottom:12px"><div class="logo">TP</div><div><h1 style="margin:0">Trámites RDI</h1><span class="muted chico">Radio Taxi Upar Ltda.</span></div></div>
+    <form id="formLogin">
+      <label class="campo">Usuario
+        <select id="loginUsuario" required></select>
+      </label>
+      <label class="campo" style="margin-top:10px">PIN
+        <input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" required minlength="4" maxlength="8">
+      </label>
+      <p id="loginError" class="aviso error oculto" role="alert"></p>
+      <button class="btn primario" style="width:100%;margin-top:14px">Entrar</button>
+    </form>
+    <p class="muted chico" style="margin-top:12px">Modo demostración: los datos se guardan solo en este navegador. PIN inicial de prueba: 0000 (cámbielo en Ajustes).</p>
+  </div>
+</div>
+
+<div id="app" class="oculto">
+  <header class="barra">
+    <div class="logo" aria-hidden="true">TP</div>
+    <div class="titulo"><b>Trámites y documentos</b><small>RDI Administrativo · Fase 1</small></div>
+    <div class="usuario"><span><strong id="usuarioNombre"></strong> <span class="rol" id="usuarioRol"></span></span>
+      <button class="btn chico" data-accion="salir">Salir</button></div>
+  </header>
+  <div class="layout">
+    <nav class="menu" aria-label="Secciones">
+      <button data-vista="lista">Trámites</button>
+      <button data-vista="nuevo">Nuevo</button>
+      <button data-vista="catalogo">Requisitos</button>
+      <button data-vista="bitacora">Bitácora</button>
+      <button data-vista="ajustes">Ajustes</button>
+    </nav>
+    <main id="vista" tabindex="-1"></main>
+  </div>
+</div>
+
+<dialog id="dialogo"><form method="dialog" id="dialogoForm"></form></dialog>
+<div id="impresion"></div>
+
+<script>
+"use strict";
+const CLAVE = "rdi_tramites_v1";
+const DIAS_ALERTA = 30;
+const VIGENCIA_PAZ_Y_SALVO = 30;
+const MAX_ARCHIVO = 8 * 1024 * 1024;
+
+const EMPRESA = {
+  nombre: "RADIO TAXI UPAR LTDA", nit: "800.209.961-4",
+  direccion: "OFICINA PRINCIPAL VALLEDUPAR: CALLE 45 No. 7-55 FRENTE A LA TERMINAL DE TRANSPORTES",
+  telefonos: "SERVICIOS: 3161117171 - 317010001 · VIAJES: 3175136089",
+  sede2: "RIOHACHA: TERMINAL DE TRANSPORTES", correo: "radiotaxiuparlimitada@gmail.com"
+};
+
+const MODALIDADES = ["Taxi urbano", "Intermunicipal", "Especial"];
+const ROLES = { dueno: "Dueño", administrativo: "Administrativo", operativo: "Operativo" };
+const PUEDE_APROBAR = r => r === "dueno" || r === "administrativo";
+
+const ESTADOS = {
+  radicado: "Radicado", revision: "En revisión", aprobado: "Aprobado",
+  ante_autoridad: "Radicado ante autoridad", rechazado: "Rechazado"
+};
+
+const NORMA_TAXI = "Decreto 1079 de 2015 (mod. Decreto 2297 de 2015 y Decreto 1001 de 2026)";
+const NORMA_ESPECIAL = "Decreto 1079 de 2015, cap. 6 (mod. Decretos 431 de 2017, 478 de 2021 y 1048 de 2026)";
+
+function req(id, nombre, extra = {}) {
+  return { id, nombre, tipo: "documento", obligatorio: true, vence: false, runt: false, ...extra };
+}
+
+function catalogoInicial() {
+  const vigentes = [
+    req("soat", "SOAT vigente", { vence: true, runt: true }),
+    req("rtm", "Revisión técnico-mecánica vigente", { vence: true, runt: true }),
+  ];
+  const polizas = [
+    req("rcc", "Póliza de responsabilidad civil contractual (RCC)", { vence: true }),
+    req("rce", "Póliza de responsabilidad civil extracontractual (RCE)", { vence: true }),
+  ];
+  return [
+    {
+      id: "paz_y_salvo", nombre: "Paz y salvo de la empresa", formato: "FR-GH-18",
+      modalidades: [...MODALIDADES], partes: ["propietario"],
+      autoridad: { "Taxi urbano": "Interno (empresa)", "Intermunicipal": "Interno (empresa)", "Especial": "Interno (empresa)" },
+      norma: { "Taxi urbano": "Reglamento interno", "Intermunicipal": "Reglamento interno", "Especial": "Reglamento interno" },
+      requisitos: [
+        req("admin_al_dia", "Administración al día (verificado en caja)", { tipo: "verificacion" }),
+        req("comisiones_al_dia", "Sin saldo pendiente de comisiones por servicio", { tipo: "verificacion" }),
+      ]
+    },
+    {
+      id: "renovacion_to", nombre: "Renovación de tarjeta de operación", formato: null,
+      modalidades: [...MODALIDADES], partes: ["propietario"],
+      autoridad: { "Taxi urbano": "Tránsito de Valledupar", "Intermunicipal": "Ministerio de Transporte – Cesar", "Especial": "Ministerio de Transporte – Cesar" },
+      norma: { "Taxi urbano": NORMA_TAXI, "Intermunicipal": NORMA_TAXI, "Especial": NORMA_ESPECIAL },
+      requisitos: [
+        req("solicitud", "Solicitud de renovación (formato de la autoridad)"),
+        req("licencia", "Licencia de tránsito (tarjeta de propiedad)"),
+        ...vigentes, ...polizas,
+        req("contrato", "Contrato de vinculación vigente", { vence: true }),
+        req("to_anterior", "Tarjeta de operación anterior"),
+        req("cedula_prop", "Cédula del propietario"),
+        req("pys", "Paz y salvo de la empresa (FR-GH-18)", { tipo: "pazysalvo" }),
+      ]
+    },
+    {
+      id: "traspaso", nombre: "Traspaso de vehículo", formato: null,
+      modalidades: [...MODALIDADES], partes: ["vendedor", "comprador"],
+      autoridad: { "Taxi urbano": "Tránsito de Valledupar", "Intermunicipal": "Tránsito de matrícula del vehículo", "Especial": "Tránsito de matrícula del vehículo" },
+      norma: { "Taxi urbano": NORMA_TAXI, "Intermunicipal": NORMA_TAXI, "Especial": NORMA_ESPECIAL },
+      requisitos: [
+        req("form_runt", "Formulario de solicitud de trámite RUNT"),
+        req("compraventa", "Contrato de compraventa firmado por las partes"),
+        req("cedula_vend", "Cédula del vendedor"),
+        req("cedula_comp", "Cédula del comprador"),
+        req("licencia", "Licencia de tránsito (tarjeta de propiedad)"),
+        ...vigentes,
+        req("simit", "Paz y salvo SIMIT de vendedor y comprador"),
+        req("improntas", "Improntas del vehículo"),
+        req("pys", "Paz y salvo de la empresa (FR-GH-18)", { tipo: "pazysalvo" }),
+      ]
+    }
+  ];
+}
+
+function estadoInicial() {
+  return {
+    version: 1,
+    usuarios: [
+      { id: "rafael", nombre: "Rafael Martínez", rol: "dueno", pin: null },
+      { id: "diana", nombre: "Diana Celedón", rol: "administrativo", pin: null },
+      { id: "operativo", nombre: "Operativo (oficina)", rol: "operativo", pin: null },
+    ],
+    catalogo: catalogoInicial(),
+    tramites: [],
+    bitacora: [],
+    consecutivos: { pazYSalvo: 1040, tramite: 0 },
+    config: { webhookCorreo: "" }
+  };
+}
+
+const FORMAS_PAGO = ["Efectivo", "Transferencia", "Wompi (en línea)", "Datáfono", "Otro"];
+const pesos = v => "$ " + Number(v || 0).toLocaleString("es-CO", { maximumFractionDigits: 0 });
+
+let datos;
+let sesion = null;
+let vistaActual = "lista";
+let tramiteAbierto = null;
+
+function cargar() {
+  try { datos = JSON.parse(localStorage.getItem(CLAVE)) || estadoInicial(); }
+  catch { datos = estadoInicial(); }
+  datos.config ||= { webhookCorreo: "" };
+}
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+  catch { aviso("No se pudo guardar en este navegador."); }
+}
+
+const archivos = (() => {
+  let dbp;
+  const abrir = () => dbp ||= new Promise((ok, mal) => {
+    const r = indexedDB.open("rdi_tramites_archivos", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("archivos");
+    r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+  });
+  const tx = async (modo, fn) => {
+    const db = await abrir();
+    return new Promise((ok, mal) => {
+      const t = db.transaction("archivos", modo); const s = t.objectStore("archivos");
+      const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error);
+    });
+  };
+  return {
+    poner: (id, blob) => tx("readwrite", s => s.put(blob, id)),
+    traer: id => tx("readonly", s => s.get(id)),
+  };
+})();
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const ahora = () => new Date().toISOString();
+const fechaLarga = iso => new Date(iso).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
+const fechaCorta = f => f ? new Date(f + "T00:00:00").toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const diasHasta = f => Math.round((new Date(f + "T00:00:00") - new Date(hoy() + "T00:00:00")) / 86400000);
+const nuevoId = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function normalizarPlaca(p) {
+  const s = String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return /^[A-Z]{3}\d{3}$/.test(s) ? s.slice(0, 3) + "-" + s.slice(3) : null;
+}
+
+async function sha256(texto) {
+  if (window.crypto?.subtle) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 0; for (const c of texto) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return "x" + (h >>> 0).toString(16);
+}
+const hashPin = (usuarioId, pin) => sha256("rdi-pin|" + usuarioId + "|" + pin);
+
+async function pinValido(usuario, pin) {
+  if (!usuario.pin) return pin === "0000";
+  return usuario.pin === await hashPin(usuario.id, pin);
+}
+
+function registrar(accion, detalle, tramiteId = null) {
+  datos.bitacora.push({ t: ahora(), usuario: sesion ? sesion.nombre : "—", rol: sesion ? sesion.rol : "", accion, detalle, tramiteId });
+}
+
+function aviso(texto) {
+  const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = texto;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3200);
+}
+
+const tipoDe = t => datos.catalogo.find(c => c.id === t.tipoId);
+
+function pazYSalvoVigente(placa, excluirId) {
+  return datos.tramites
+    .filter(t => t.tipoId === "paz_y_salvo" && t.placa === placa && t.id !== excluirId && t.estado === "aprobado")
+    .filter(t => (Date.now() - new Date(t.aprobadoEn)) / 86400000 <= VIGENCIA_PAZ_Y_SALVO)
+    .sort((a, b) => b.aprobadoEn.localeCompare(a.aprobadoEn))[0] || null;
+}
+
+function evaluarRequisito(r, t) {
+  const d = t.documentos[r.id] || {};
+  if (r.tipo === "pazysalvo") {
+    const p = pazYSalvoVigente(t.placa, t.id);
+    return p ? { nivel: "verde", texto: `Paz y salvo N.º ${p.consecutivo} aprobado ${fechaCorta(p.aprobadoEn.slice(0, 10))}` }
+             : { nivel: "pendiente", texto: `Requiere un paz y salvo aprobado en los últimos ${VIGENCIA_PAZ_Y_SALVO} días` };
+  }
+  if (r.tipo === "verificacion") {
+    return d.confirmado ? { nivel: "verde", texto: `Verificado por ${d.verificadoPor}` } : { nivel: "pendiente", texto: "Sin verificar" };
+  }
+  if (!d.archivoId) return { nivel: "pendiente", texto: "Falta el soporte" };
+  if (r.runt && !d.consultaRunt) return { nivel: "pendiente", texto: "Falta la fecha de consulta en el RUNT" };
+  if (r.vence) {
+    if (!d.vencimiento) return { nivel: "pendiente", texto: "Falta la fecha de vencimiento" };
+    const n = diasHasta(d.vencimiento);
+    if (n < 0) return { nivel: "rojo", texto: `Vencido hace ${-n} día(s)` };
+    if (n <= DIAS_ALERTA) return { nivel: "amarillo", texto: `Vence en ${n} día(s)` };
+    return { nivel: "verde", texto: `Vigente hasta ${fechaCorta(d.vencimiento)}` };
+  }
+  return { nivel: "verde", texto: "Soporte cargado" };
+}
+
+const CAMPOS_PARTE = [
+  ["documento", "Documento (C.C. / NIT)", true], ["nombre", "Nombre completo", true],
+  ["celular", "Celular", true], ["correo", "Correo", false], ["direccion", "Dirección de correspondencia", true]
+];
+
+function parteCompleta(p) {
+  return p && CAMPOS_PARTE.every(([k, , ob]) => !ob || String(p[k] || "").trim()) && p.verificada;
+}
+
+function resumen(t) {
+  const tipo = tipoDe(t);
+  const reqs = tipo.requisitos.filter(r => r.obligatorio);
+  const evals = reqs.map(r => evaluarRequisito(r, t));
+  const rojos = evals.filter(e => e.nivel === "rojo").length;
+  const pendientes = evals.filter(e => e.nivel === "pendiente").length;
+  const amarillos = evals.filter(e => e.nivel === "amarillo").length;
+  const partesOk = tipo.partes.every(p => parteCompleta(t.partes[p]));
+  const listo = !rojos && !pendientes && partesOk;
+  const nivel = rojos ? "rojo" : (pendientes || !partesOk) ? "pendiente" : amarillos ? "amarillo" : "verde";
+  return { rojos, pendientes, amarillos, partesOk, listo, nivel, total: reqs.length };
+}
+
+const chip = (nivel, texto) => `<span class="chip ${nivel}">${esc(texto)}</span>`;
+const nombreParte = p => ({ propietario: "Propietario", vendedor: "Vendedor", comprador: "Comprador" }[p] || p);
+
+/* ---------- Vistas ---------- */
+
+function pintar() {
+  document.querySelectorAll("nav.menu button").forEach(b => { if (b.dataset.vista !== vistaActual) b.removeAttribute("aria-current"); else b.setAttribute("aria-current", "page"); });
+  const v = document.getElementById("vista");
+  v.innerHTML = ({ lista: vistaLista, nuevo: vistaNuevo, detalle: vistaDetalle, catalogo: vistaCatalogo, bitacora: vistaBitacora, ajustes: vistaAjustes }[vistaActual])();
+}
+
+function irA(vista, id = null) { vistaActual = vista; tramiteAbierto = id; pintar(); document.getElementById("vista").focus(); window.scrollTo(0, 0); }
+
+let filtro = { texto: "", estado: "" };
+
+function vistaLista() {
+  const q = filtro.texto.trim().toUpperCase();
+  const lista = datos.tramites
+    .filter(t => !filtro.estado || t.estado === filtro.estado)
+    .filter(t => !q || [t.placa, t.numero, t.consecutivo, t.salida?.recibo, ...Object.values(t.partes).flatMap(p => [p.nombre, p.documento])]
+      .some(x => String(x || "").toUpperCase().includes(q)))
+    .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
+  const porRevisar = datos.tramites.filter(t => t.estado === "revision").length;
+  const filas = lista.map(t => {
+    const r = resumen(t);
+    return `<tr class="clic" data-abrir="${esc(t.id)}" tabindex="0">
+      <td data-th="Número"><strong>${esc(t.numero)}</strong></td>
+      <td data-th="Trámite">${esc(tipoDe(t)?.nombre)}<div class="muted chico">${esc(t.modalidad)}</div></td>
+      <td data-th="Placa"><strong>${esc(t.placa)}</strong></td>
+      <td data-th="Estado">${esc(ESTADOS[t.estado])}</td>
+      <td data-th="Documentos">${t.estado === "radicado" || t.estado === "revision" ? chip(r.nivel, r.listo ? (r.amarillos ? "Listo con alertas" : "Completo") : r.rojos ? `${r.rojos} vencido(s)` : "Incompleto") : chip(t.estado === "rechazado" ? "rojo" : "verde", ESTADOS[t.estado])}</td>
+    </tr>`;
+  }).join("");
+  return `
+    <div class="fila entre" style="margin-bottom:12px"><h1>Trámites</h1>
+      <button class="btn primario" data-vista="nuevo">+ Nuevo trámite</button></div>
+    ${PUEDE_APROBAR(sesion.rol) && porRevisar ? `<div class="aviso">Hay <strong>${porRevisar}</strong> trámite(s) esperando su aprobación. <a href="#" data-filtro-estado="revision">Ver</a></div>` : ""}
+    <div class="tarjeta">
+      <div class="fila" style="margin-bottom:8px">
+        <label class="campo" style="flex:2;min-width:200px">Buscar
+          <input id="buscar" type="search" placeholder="Placa, número, recibo, nombre o documento" value="${esc(filtro.texto)}"></label>
+        <label class="campo" style="flex:1;min-width:160px">Estado
+          <select id="filtroEstado"><option value="">Todos</option>
+          ${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}" ${filtro.estado === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+      </div>
+      ${lista.length ? `<table class="responsiva"><thead><tr><th>Número</th><th>Trámite</th><th>Placa</th><th>Estado</th><th>Documentos</th></tr></thead><tbody>${filas}</tbody></table>`
+        : `<p class="muted">No hay trámites${filtro.texto || filtro.estado ? " con ese filtro" : " todavía"}.</p>`}
+    </div>`;
+}
+
+function vistaNuevo() {
+  return `
+    <h1>Nuevo trámite</h1>
+    <form id="formNuevo" class="tarjeta" novalidate>
+      <div class="rejilla">
+        <label class="campo">Tipo de trámite
+          <select name="tipoId" required>${datos.catalogo.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("")}</select></label>
+        <label class="campo">Modalidad
+          <select name="modalidad" required>${MODALIDADES.map(m => `<option>${m}</option>`).join("")}</select></label>
+        <label class="campo">Placa
+          <input name="placa" required placeholder="ABC-123" autocomplete="off" style="text-transform:uppercase"></label>
+      </div>
+      <p id="nuevoInfo" class="muted chico" style="margin:10px 0 0"></p>
+      <p id="nuevoError" class="aviso error oculto" role="alert"></p>
+      <div class="fila" style="margin-top:14px"><button class="btn primario">Radicar trámite</button>
+        <button type="button" class="btn" data-vista="lista">Cancelar</button></div>
+    </form>`;
+}
+
+function infoTipo() {
+  const f = document.getElementById("formNuevo"); if (!f) return;
+  const c = datos.catalogo.find(x => x.id === f.tipoId.value);
+  const sel = f.modalidad;
+  const actual = sel.value;
+  sel.innerHTML = c.modalidades.map(m => `<option ${m === actual ? "selected" : ""}>${esc(m)}</option>`).join("");
+  document.getElementById("nuevoInfo").innerHTML =
+    `Autoridad: <strong>${esc(c.autoridad[sel.value])}</strong> · Norma: ${esc(c.norma[sel.value])} · Partes: ${c.partes.map(nombreParte).join(" y ")} · ${c.requisitos.length} requisito(s)`;
+}
+
+function vistaDetalle() {
+  const t = datos.tramites.find(x => x.id === tramiteAbierto);
+  if (!t) return `<p>No se encontró el trámite.</p>`;
+  const tipo = tipoDe(t);
+  const r = resumen(t);
+  const editable = t.estado === "radicado";
+  const orden = ["radicado", "revision", "aprobado", ...(tipo.id === "paz_y_salvo" ? [] : ["ante_autoridad"])];
+  const idx = orden.indexOf(t.estado);
+  const pasos = t.estado === "rechazado"
+    ? `<span class="paso actual" style="background:var(--rojo);color:#fff">Rechazado</span>`
+    : orden.map((e, i) => `<span class="paso ${i < idx ? "hecho" : i === idx ? "actual" : ""}">${ESTADOS[e]}</span>`).join("");
+
+  const partes = tipo.partes.map(p => {
+    const d = t.partes[p] || {};
+    return `<div class="tarjeta" style="margin:0">
+      <div class="fila entre"><h3>${nombreParte(p)}</h3>${parteCompleta(d) ? chip("verde", "Datos verificados") : chip("pendiente", "Datos pendientes")}</div>
+      <form data-parte="${p}" class="rejilla" style="margin-top:8px">
+        ${CAMPOS_PARTE.map(([k, l, ob]) => `<label class="campo">${l}${ob ? "" : " (opcional)"}
+          <input name="${k}" value="${esc(d[k])}" ${editable ? "" : "disabled"} ${k === "correo" ? 'type="email"' : k === "celular" ? 'inputmode="tel"' : ""}></label>`).join("")}
+        <label class="fila chico" style="grid-column:1/-1;gap:8px"><input type="checkbox" name="verificada" style="width:auto;min-height:0" ${d.verificada ? "checked" : ""} ${editable ? "" : "disabled"}>
+          Datos confirmados con el documento original (en oficina o por el enlace de WhatsApp)</label>
+        ${editable ? `<div style="grid-column:1/-1"><button class="btn chico primario">Guardar datos de ${nombreParte(p).toLowerCase()}</button></div>` : ""}
+      </form></div>`;
+  }).join("");
+
+  const reqs = tipo.requisitos.map(rq => {
+    const ev = evaluarRequisito(rq, t);
+    const d = t.documentos[rq.id] || {};
+    let cuerpo = "";
+    if (rq.tipo === "pazysalvo") {
+      cuerpo = ev.nivel === "verde" ? "" : `<button class="btn chico" data-accion="crear-pys" ${editable ? "" : "disabled"}>Radicar paz y salvo para ${esc(t.placa)}</button>`;
+    } else if (rq.tipo === "verificacion") {
+      cuerpo = editable ? `<label class="fila chico" style="gap:8px"><input type="checkbox" data-verificar="${esc(rq.id)}" style="width:auto;min-height:0" ${d.confirmado ? "checked" : ""}> Confirmo que lo verifiqué</label>` : "";
+    } else {
+      cuerpo = `<form data-req="${esc(rq.id)}" class="rejilla" style="margin-top:8px">
+        <label class="campo">Soporte (PDF o foto, máx. 8 MB)
+          <input type="file" name="archivo" accept="application/pdf,image/*" ${editable ? "" : "disabled"}></label>
+        <label class="campo">Número / referencia<input name="numero" value="${esc(d.numero)}" ${editable ? "" : "disabled"}></label>
+        ${rq.vence ? `<label class="campo">Fecha de vencimiento<input type="date" name="vencimiento" value="${esc(d.vencimiento)}" ${editable ? "" : "disabled"}></label>` : ""}
+        ${rq.runt ? `<label class="campo">Fecha de consulta en el RUNT<input type="date" name="consultaRunt" max="${hoy()}" value="${esc(d.consultaRunt)}" ${editable ? "" : "disabled"}></label>` : ""}
+        ${editable ? `<div style="grid-column:1/-1" class="fila"><button class="btn chico primario">Guardar</button>
+          ${rq.runt ? `<a class="chico" href="https://www.runt.gov.co" target="_blank" rel="noopener">Consultar en el RUNT ↗</a>` : ""}</div>` : ""}
+      </form>
+      ${d.archivoId ? `<p class="chico" style="margin:6px 0 0">📎 <a href="#" data-ver-archivo="${esc(d.archivoId)}">${esc(d.nombreArchivo)}</a> <span class="muted">· cargado por ${esc(d.cargadoPor)} el ${fechaLarga(d.cargadoEn)}</span></p>` : ""}`;
+    }
+    return `<div class="req"><div class="req-cab"><div><strong>${esc(rq.nombre)}</strong>${rq.obligatorio ? "" : ' <span class="muted chico">(opcional)</span>'}
+      ${rq.runt ? ' <span class="muted chico">· se valida en el RUNT</span>' : ""}</div>${chip(ev.nivel, ev.texto)}</div>${cuerpo}</div>`;
+  }).join("");
+
+  let acciones = "";
+  if (t.estado === "radicado") {
+    acciones = `<button class="btn primario" data-accion="enviar-revision" ${r.listo ? "" : "disabled"}>Enviar a aprobación</button>
+      ${r.listo ? "" : `<span class="muted chico">${!r.partesOk ? "Faltan datos de las partes. " : ""}${r.rojos ? r.rojos + " documento(s) vencido(s) bloquean el trámite. " : ""}${r.pendientes ? r.pendientes + " requisito(s) pendiente(s)." : ""}</span>`}`;
+  } else if (t.estado === "revision") {
+    acciones = PUEDE_APROBAR(sesion.rol)
+      ? `<button class="btn primario" data-accion="aprobar">Aprobar y legalizar</button>
+         <button class="btn" data-accion="devolver">Devolver para corregir</button>
+         <button class="btn peligro" data-accion="rechazar">Rechazar</button>`
+      : `<span class="muted">Esperando aprobación de Rafael Martínez o Diana Celedón.</span>`;
+  } else if (t.estado === "aprobado" || t.estado === "ante_autoridad") {
+    acciones = `<button class="btn primario" data-accion="imprimir">${tipo.formato ? "Imprimir " + esc(tipo.formato) : "Imprimir constancia"}</button>
+      <button class="btn" data-accion="enviar-correo">Enviar por correo</button>
+      ${t.salida ? "" : `<button class="btn" data-accion="dar-salida">Dar salida (recibo de pago)</button>`}
+      ${tipo.id !== "paz_y_salvo" && t.estado === "aprobado" ? `<button class="btn" data-accion="ante-autoridad">Registrar radicación ante ${esc(tipo.autoridad[t.modalidad])}</button>` : ""}`;
+  }
+
+  const historial = t.historial.slice().reverse().map(h =>
+    `<li><span class="muted chico">${fechaLarga(h.t)}</span> — <strong>${esc(h.usuario)}</strong>: ${esc(h.texto)}</li>`).join("");
+
+  return `
+    <a href="#" data-vista="lista" class="chico">← Volver a trámites</a>
+    <div class="tarjeta" style="margin-top:8px">
+      <div class="fila entre"><div><h1 style="margin:0">${esc(tipo.nombre)} · ${esc(t.placa)}</h1>
+        <span class="muted chico">${esc(t.numero)} · ${esc(t.modalidad)} · Radicado por ${esc(t.creadoPor)} el ${fechaLarga(t.creadoEn)}</span></div>
+        ${t.estado === "radicado" || t.estado === "revision" ? chip(r.nivel, r.listo ? "Requisitos completos" : "Requisitos incompletos") : ""}</div>
+      <div class="pasos">${pasos}</div>
+      <p class="chico" style="margin:6px 0 0">Autoridad: <strong>${esc(tipo.autoridad[t.modalidad])}</strong> · Norma: ${esc(tipo.norma[t.modalidad])}</p>
+      ${t.estado === "rechazado" ? `<div class="aviso error" style="margin-top:10px">Rechazado por ${esc(t.decididoPor)}: ${esc(t.motivo)}</div>` : ""}
+      ${t.devolucion && t.estado === "radicado" ? `<div class="aviso" style="margin-top:10px">Devuelto por ${esc(t.devolucion.por)}: ${esc(t.devolucion.motivo)}</div>` : ""}
+      ${t.estado === "aprobado" || t.estado === "ante_autoridad" ? `<div class="aviso ok" style="margin-top:10px">Aprobado y legalizado por <strong>${esc(t.decididoPor)}</strong> el ${fechaLarga(t.aprobadoEn)} · Código de verificación <strong>${esc(t.codigo)}</strong>${t.radicadoAutoridad ? ` · Radicado ante la autoridad N.º ${esc(t.radicadoAutoridad.numero)}` : ""}</div>` : ""}
+      ${r.amarillos && (t.estado === "radicado" || t.estado === "revision") ? `<div class="aviso" style="margin-top:10px">${r.amarillos} documento(s) vencen en menos de ${DIAS_ALERTA} días. Avise al propietario.</div>` : ""}
+      <div class="fila" style="margin-top:12px">${acciones}</div>
+    </div>
+    <h2>Trazabilidad</h2>
+    <div class="tarjeta">${tablaTrazabilidad(t)}</div>
+    <h2>Partes</h2>
+    <div class="rejilla" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:16px">${partes}</div>
+    <h2>Requisitos y vigencias</h2>
+    <div class="tarjeta">${reqs}</div>
+    <h2>Historial</h2>
+    <div class="tarjeta"><ul style="margin:0;padding-left:18px">${historial}</ul></div>`;
+}
+
+function filasTrazabilidad(t) {
+  const pend = "Pendiente";
+  const s = t.salida;
+  return [
+    ["Atendió", t.atendidoPor ? `${t.atendidoPor} · ${fechaLarga(t.creadoEn)}` : pend],
+    ["Realizó (envió a aprobación)", t.realizadoPor ? `${t.realizadoPor} · ${fechaLarga(t.realizadoEn)}` : pend],
+    ["Firmó y autorizó", t.aprobadoEn ? `${t.decididoPor} · ${fechaLarga(t.aprobadoEn)}` : t.estado === "rechazado" ? `Rechazado por ${t.decididoPor}` : pend],
+    ["Salida", s ? `${fechaCorta(s.fecha)} · entregado a ${s.entregadoA} · registró ${s.por}` : pend],
+    ["Recibo de pago", s ? `N.º ${s.recibo} · ${s.formaPago}` : pend],
+    ["Valor pagado", s ? pesos(s.valor) : pend],
+    ["Enviado por correo", (t.correos || []).length ? t.correos.map(c => `${c.para} (${fechaLarga(c.en)}, ${c.por}${c.medio === "manual" ? ", adjunto manual" : ""})`).join("; ") : "No"],
+  ];
+}
+
+function tablaTrazabilidad(t) {
+  return `<table class="responsiva"><tbody>${filasTrazabilidad(t).map(([k, v]) =>
+    `<tr><th scope="row" style="width:34%">${esc(k)}</th><td data-th="${esc(k)}">${v === "Pendiente" ? chip("pendiente", v) : esc(v)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function vistaCatalogo() {
+  const edita = PUEDE_APROBAR(sesion.rol);
+  return `<h1>Requisitos por trámite</h1>
+    <p class="muted">Los requisitos son configurables: cuando cambie la norma o la autoridad pida algo nuevo, se ajustan aquí sin tocar el código.${edita ? "" : " Solo el dueño o el administrativo pueden editarlos."}</p>
+    ${datos.catalogo.map(c => `<div class="tarjeta">
+      <div class="fila entre"><h2 style="margin:0">${esc(c.nombre)}</h2><span class="muted chico">${c.formato ? "Formato " + esc(c.formato) + " · " : ""}Partes: ${c.partes.map(nombreParte).join(" y ")}</span></div>
+      <table class="responsiva" style="margin-top:8px"><thead><tr><th>Requisito</th><th>Tipo</th><th>Vence</th><th>RUNT</th><th></th></tr></thead><tbody>
+      ${c.requisitos.map(r => `<tr><td data-th="Requisito">${esc(r.nombre)}${r.obligatorio ? "" : ' <span class="muted chico">(opcional)</span>'}</td>
+        <td data-th="Tipo">${{ documento: "Documento", verificacion: "Verificación interna", pazysalvo: "Paz y salvo empresa" }[r.tipo]}</td>
+        <td data-th="Vence">${r.vence ? "Sí" : "—"}</td><td data-th="RUNT">${r.runt ? "Sí" : "—"}</td>
+        <td>${edita ? `<button class="btn chico peligro" data-quitar-req="${esc(c.id)}|${esc(r.id)}" aria-label="Quitar ${esc(r.nombre)}">Quitar</button>` : ""}</td></tr>`).join("")}
+      </tbody></table>
+      ${edita ? `<form data-agregar-req="${esc(c.id)}" class="fila" style="margin-top:10px">
+        <input name="nombre" placeholder="Nuevo requisito" required style="flex:2;min-width:200px">
+        <label class="fila chico" style="gap:6px"><input type="checkbox" name="vence" style="width:auto;min-height:0"> Vence</label>
+        <label class="fila chico" style="gap:6px"><input type="checkbox" name="runt" style="width:auto;min-height:0"> RUNT</label>
+        <label class="fila chico" style="gap:6px"><input type="checkbox" name="obligatorio" checked style="width:auto;min-height:0"> Obligatorio</label>
+        <button class="btn chico primario">Agregar</button></form>` : ""}
+    </div>`).join("")}
+    ${edita ? `<div class="tarjeta"><h2>Nuevo tipo de trámite</h2>
+      <form id="formTipo" class="rejilla">
+        <label class="campo">Nombre<input name="nombre" required placeholder="Ej.: Desvinculación"></label>
+        <label class="campo">Partes<select name="partes"><option value="propietario">Propietario</option><option value="vendedor,comprador">Vendedor y comprador</option></select></label>
+        <label class="campo">Autoridad (Taxi urbano)<input name="autTaxi" value="Tránsito de Valledupar"></label>
+        <label class="campo">Autoridad (Intermunicipal y Especial)<input name="autOtras" value="Ministerio de Transporte – Cesar"></label>
+        <div style="grid-column:1/-1"><button class="btn primario">Crear tipo de trámite</button></div>
+      </form></div>` : ""}`;
+}
+
+function vistaBitacora() {
+  const filas = datos.bitacora.slice().reverse().slice(0, 300).map(b =>
+    `<tr><td data-th="Fecha">${fechaLarga(b.t)}</td><td data-th="Usuario">${esc(b.usuario)} <span class="muted chico">${esc(ROLES[b.rol] || "")}</span></td>
+     <td data-th="Acción">${esc(b.accion)}</td><td data-th="Detalle">${esc(b.detalle)}</td></tr>`).join("");
+  return `<h1>Bitácora</h1><p class="muted">Todo lo que se hace queda registrado con fecha y usuario.</p>
+    <div class="tarjeta">${filas ? `<table class="responsiva"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${filas}</tbody></table>` : '<p class="muted">Sin registros.</p>'}</div>`;
+}
+
+function vistaAjustes() {
+  return `<h1>Ajustes</h1>
+    <div class="tarjeta"><h2>Cambiar mi PIN</h2>
+      <form id="formPin" class="rejilla">
+        <label class="campo">PIN actual<input type="password" name="actual" inputmode="numeric" required></label>
+        <label class="campo">PIN nuevo (4 a 8 dígitos)<input type="password" name="nuevo" inputmode="numeric" required pattern="\\d{4,8}"></label>
+        <div style="grid-column:1/-1"><button class="btn primario">Guardar PIN</button></div>
+      </form></div>
+    <div class="tarjeta"><h2>Verificar un documento</h2>
+      <form id="formVerificar" class="fila"><input name="codigo" placeholder="Código de verificación" required style="flex:1;min-width:200px">
+        <button class="btn primario">Verificar</button></form>
+      <div id="resultadoVerificar" style="margin-top:10px"></div></div>
+    ${sesion.rol === "dueno" ? `<div class="tarjeta"><h2>Envío de correos</h2>
+      <p class="muted chico">Dirección del webhook de n8n que envía el correo con el PDF adjunto (credencial "Correo RDI Administrativo").
+      Si está vacío, el sistema descarga el PDF y abre su programa de correo para adjuntarlo a mano.</p>
+      <form id="formCorreo" class="rejilla">
+        <label class="campo">Webhook<input name="webhook" type="url" placeholder="https://…/webhook/enviar-documento" value="${esc(datos.config.webhookCorreo)}"></label>
+        <label class="campo">Clave del webhook (la misma del flujo en n8n)<input name="clave" type="password" autocomplete="off" placeholder="${datos.config.claveCorreo ? "•••••• (guardada)" : ""}"></label>
+        <div style="grid-column:1/-1"><button class="btn primario">Guardar</button></div></form></div>` : ""}
+    ${sesion.rol === "dueno" ? `<div class="tarjeta"><h2>Copia de seguridad</h2>
+      <p class="muted chico">Descarga los trámites, requisitos y bitácora (sin los archivos adjuntos).</p>
+      <button class="btn" data-accion="respaldo">Descargar respaldo</button></div>` : ""}`;
+}
+
+/* ---------- Acciones ---------- */
+
+function historia(t, texto) { t.historial.push({ t: ahora(), usuario: sesion.nombre, texto }); }
+
+function crearTramite(tipoId, modalidad, placa) {
+  const tipo = datos.catalogo.find(c => c.id === tipoId);
+  datos.consecutivos.tramite += 1;
+  const t = {
+    id: nuevoId("tr"), numero: `TR-${new Date().getFullYear()}-${String(datos.consecutivos.tramite).padStart(4, "0")}`,
+    tipoId, modalidad, placa, estado: "radicado",
+    partes: Object.fromEntries(tipo.partes.map(p => [p, {}])), documentos: {},
+    creadoPor: sesion.nombre, atendidoPor: sesion.nombre, creadoEn: ahora(), historial: [], correos: []
+  };
+  const previo = datos.tramites.filter(x => x.placa === placa && x.partes.propietario?.nombre).pop();
+  if (previo && t.partes.propietario) t.partes.propietario = { ...previo.partes.propietario, verificada: false };
+  if (previo && t.partes.vendedor) t.partes.vendedor = { ...previo.partes.propietario, verificada: false };
+  historia(t, "Radicó el trámite");
+  datos.tramites.push(t);
+  registrar("Radicar trámite", `${t.numero} · ${tipo.nombre} · ${placa} · ${modalidad}`, t.id);
+  guardar();
+  return t;
+}
+
+async function pedir({ titulo, texto = "", campos = [], boton = "Aceptar", peligro = false }) {
+  const dlg = document.getElementById("dialogo"); const f = document.getElementById("dialogoForm");
+  f.innerHTML = `<h2>${esc(titulo)}</h2>${texto ? `<p class="muted">${esc(texto)}</p>` : ""}
+    ${campos.map(c => `<label class="campo" style="margin-top:10px">${esc(c.label)}
+      ${c.tipo === "textarea" ? `<textarea name="${c.name}" ${c.req ? "required" : ""}>${esc(c.valor)}</textarea>`
+        : c.tipo === "select" ? `<select name="${c.name}">${c.opciones.map(o => `<option>${esc(o)}</option>`).join("")}</select>`
+        : `<input name="${c.name}" type="${c.tipo || "text"}" value="${esc(c.valor)}" ${c.req ? "required" : ""} ${c.min != null ? `min="${c.min}"` : ""} ${c.tipo === "password" ? 'inputmode="numeric" autocomplete="current-password"' : ""}>`}</label>`).join("")}
+    <p class="aviso error oculto" id="dialogoError" role="alert"></p>
+    <div class="fila" style="margin-top:14px;justify-content:flex-end">
+      <button value="cancelar" formnovalidate class="btn">Cancelar</button>
+      <button value="ok" class="btn ${peligro ? "peligro" : "primario"}">${esc(boton)}</button></div>`;
+  dlg.showModal();
+  return new Promise(ok => {
+    dlg.onclose = () => {
+      if (dlg.returnValue !== "ok") return ok(null);
+      ok(Object.fromEntries(new FormData(f)));
+    };
+  });
+}
+
+async function confirmarConPin(titulo, texto, conMotivo = false) {
+  const campos = [...(conMotivo ? [{ name: "motivo", label: "Motivo", tipo: "textarea", req: true }] : []), { name: "pin", label: "Su PIN", tipo: "password", req: true }];
+  const r = await pedir({ titulo, texto, campos, boton: titulo, peligro: titulo === "Rechazar" });
+  if (!r) return null;
+  const u = datos.usuarios.find(x => x.id === sesion.id);
+  if (!(await pinValido(u, r.pin))) { aviso("PIN incorrecto. No se hizo ningún cambio."); registrar("PIN incorrecto", titulo); guardar(); return null; }
+  if (conMotivo && !r.motivo.trim()) { aviso("Debe escribir el motivo."); return null; }
+  return r;
+}
+
+async function accion(nombre) {
+  const t = datos.tramites.find(x => x.id === tramiteAbierto);
+  const tipo = t && tipoDe(t);
+  switch (nombre) {
+    case "salir":
+      registrar("Salir", ""); guardar(); sesion = null; sessionStorage.removeItem("rdi_sesion"); mostrarLogin(); return;
+    case "enviar-revision": {
+      if (!resumen(t).listo) return;
+      t.estado = "revision"; t.devolucion = null; t.realizadoPor = sesion.nombre; t.realizadoEn = ahora();
+      historia(t, "Envió a aprobación");
+      registrar("Enviar a aprobación", t.numero, t.id); break;
+    }
+    case "aprobar": {
+      if (!PUEDE_APROBAR(sesion.rol) || t.estado !== "revision") return;
+      if (!resumen(t).listo) { aviso("Un documento se venció mientras esperaba. Devuélvalo para corregir."); return; }
+      const ok = await confirmarConPin("Aprobar", `Va a aprobar y legalizar ${t.numero} (${tipo.nombre}, ${t.placa}) con su firma electrónica.`);
+      if (!ok) return;
+      t.estado = "aprobado"; t.decididoPor = sesion.nombre; t.aprobadoEn = ahora();
+      if (tipo.id === "paz_y_salvo") { datos.consecutivos.pazYSalvo += 1; t.consecutivo = datos.consecutivos.pazYSalvo; }
+      t.codigo = (await sha256([t.id, t.placa, t.aprobadoEn, t.decididoPor].join("|"))).slice(0, 10).toUpperCase();
+      historia(t, `Aprobó y legalizó${t.consecutivo ? " (consecutivo " + t.consecutivo + ")" : ""}`);
+      registrar("Aprobar y legalizar", `${t.numero} · código ${t.codigo}`, t.id); break;
+    }
+    case "devolver": case "rechazar": {
+      if (!PUEDE_APROBAR(sesion.rol) || t.estado !== "revision") return;
+      const rechaza = nombre === "rechazar";
+      const ok = await confirmarConPin(rechaza ? "Rechazar" : "Devolver", rechaza ? "El trámite quedará cerrado." : "El trámite vuelve a quien lo radicó para que lo corrija.", true);
+      if (!ok) return;
+      if (rechaza) { t.estado = "rechazado"; t.decididoPor = sesion.nombre; t.motivo = ok.motivo.trim(); }
+      else { t.estado = "radicado"; t.devolucion = { por: sesion.nombre, motivo: ok.motivo.trim() }; }
+      historia(t, (rechaza ? "Rechazó: " : "Devolvió: ") + ok.motivo.trim());
+      registrar(rechaza ? "Rechazar" : "Devolver", `${t.numero} · ${ok.motivo.trim()}`, t.id); break;
+    }
+    case "ante-autoridad": {
+      const r = await pedir({ titulo: "Radicación ante la autoridad", texto: tipo.autoridad[t.modalidad],
+        campos: [{ name: "numero", label: "Número de radicado", req: true }, { name: "fecha", label: "Fecha", tipo: "date", req: true }], boton: "Registrar" });
+      if (!r || !r.numero.trim()) return;
+      t.estado = "ante_autoridad"; t.radicadoAutoridad = { numero: r.numero.trim(), fecha: r.fecha };
+      historia(t, `Registró radicado ante la autoridad N.º ${r.numero.trim()}`);
+      registrar("Radicado ante autoridad", `${t.numero} · ${r.numero.trim()}`, t.id); break;
+    }
+    case "crear-pys": {
+      const existente = datos.tramites.find(x => x.tipoId === "paz_y_salvo" && x.placa === t.placa && (x.estado === "radicado" || x.estado === "revision"));
+      if (existente) { irA("detalle", existente.id); aviso("Ya hay un paz y salvo en curso para esta placa."); return; }
+      const nuevo = crearTramite("paz_y_salvo", t.modalidad, t.placa);
+      if (t.partes.propietario) nuevo.partes.propietario = { ...t.partes.propietario };
+      else if (t.partes.vendedor) nuevo.partes.propietario = { ...t.partes.vendedor };
+      guardar(); irA("detalle", nuevo.id); aviso(`Paz y salvo ${nuevo.numero} radicado.`); return;
+    }
+    case "imprimir": imprimir(t); registrar("Imprimir", t.numero, t.id); guardar(); return;
+    case "dar-salida": {
+      if (t.salida || !t.aprobadoEn) return;
+      const parte = t.partes.propietario || t.partes.comprador || {};
+      const r = await pedir({ titulo: "Dar salida", texto: `Entrega de ${tipo.nombre} ${t.numero} · ${t.placa}`, boton: "Registrar salida", campos: [
+        { name: "fecha", label: "Fecha de salida", tipo: "date", req: true, valor: hoy() },
+        { name: "recibo", label: "Número de recibo de pago", req: true },
+        { name: "valor", label: "Valor pagado (pesos)", tipo: "number", req: true, min: 0 },
+        { name: "formaPago", label: "Forma de pago", tipo: "select", opciones: FORMAS_PAGO },
+        { name: "entregadoA", label: "Entregado a", req: true, valor: parte.nombre || "" },
+      ] });
+      if (!r) return;
+      const valor = Number(r.valor);
+      if (!r.recibo.trim() || !r.entregadoA.trim() || !r.fecha || !Number.isFinite(valor) || valor < 0) { aviso("Complete fecha, recibo, valor y a quién se entregó."); return; }
+      if (r.fecha > hoy()) { aviso("La fecha de salida no puede ser futura."); return; }
+      const repetido = datos.tramites.find(x => x.id !== t.id && x.salida?.recibo === r.recibo.trim());
+      if (repetido) { aviso(`El recibo ${r.recibo.trim()} ya se usó en ${repetido.numero}.`); return; }
+      t.salida = { fecha: r.fecha, recibo: r.recibo.trim(), valor: Math.round(valor), formaPago: r.formaPago, entregadoA: r.entregadoA.trim(), por: sesion.nombre, en: ahora() };
+      historia(t, `Dio salida: recibo ${t.salida.recibo} por ${pesos(t.salida.valor)} (${t.salida.formaPago}), entregado a ${t.salida.entregadoA}`);
+      registrar("Dar salida", `${t.numero} · recibo ${t.salida.recibo} · ${pesos(t.salida.valor)}`, t.id); break;
+    }
+    case "enviar-correo": {
+      const correoSugerido = Object.values(t.partes).map(p => p.correo).find(Boolean) || "";
+      const r = await pedir({ titulo: "Enviar por correo", texto: `${tipo.nombre} ${t.numero} · ${t.placa} (PDF adjunto)`, boton: "Enviar", campos: [
+        { name: "para", label: "Correo del destinatario", tipo: "email", req: true, valor: correoSugerido },
+        { name: "mensaje", label: "Mensaje (opcional)", tipo: "textarea" },
+      ] });
+      if (!r) return;
+      const para = r.para.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(para)) { aviso("Correo inválido."); return; }
+      await enviarPorCorreo(t, para, r.mensaje.trim());
+      return;
+    }
+    case "respaldo": {
+      const b = new Blob([JSON.stringify({ ...datos, usuarios: datos.usuarios.map(u => ({ ...u, pin: undefined })), config: { ...datos.config, claveCorreo: undefined } }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `respaldo-tramites-${hoy()}.json`; a.click();
+      registrar("Descargar respaldo", ""); guardar(); return;
+    }
+  }
+  guardar(); pintar();
+}
+
+function htmlDocumento(t) {
+  const tipo = tipoDe(t);
+  const fecha = new Date(t.aprobadoEn).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
+  const cab = (titulo, derecha) => `<table class="cab"><tr>
+      <td rowspan="3" style="width:30%;text-align:center"><div class="logo-doc">T<span>P</span></div><div class="lema">Calidad y servicio</div></td>
+      <td rowspan="2" style="text-align:center;font-weight:700;font-size:16px">${EMPRESA.nombre}<br>NIT: ${EMPRESA.nit}</td>
+      <td style="width:28%;font-size:12px">Código: ${esc(tipo.formato || "TR-" + tipo.id.toUpperCase())}</td></tr>
+      <tr><td style="font-size:12px">Versión: 02 (digital)</td></tr>
+      <tr><td style="text-align:center;font-weight:700">${titulo}</td><td>${derecha}</td></tr></table>`;
+  const pie = `<div class="pie"><div>${EMPRESA.direccion}<br>${EMPRESA.telefonos}<br>${EMPRESA.sede2}<br>${EMPRESA.correo}</div><div style="text-align:right;white-space:nowrap">VIGILADO<br>Supertransporte</div></div>`;
+  const verif = `<div class="verif"><div id="qr"></div><div>Documento legalizado electrónicamente por <strong>${esc(t.decididoPor)}</strong> el ${fechaLarga(t.aprobadoEn)}.<br>
+    Código de verificación: <strong>${esc(t.codigo)}</strong> · Trámite ${esc(t.numero)}</div></div>`;
+  const firma = `<div class="firma"><div style="font-family:'Brush Script MT',cursive;font-size:26px">${esc(t.decididoPor)}</div><div class="linea"></div>FIRMA Y SELLO<br><span style="font-size:12px">${t.decididoPor === "Rafael Martínez" ? "Gerente" : "Administrativo"}</span></div>`;
+  let cuerpo;
+  if (tipo.id === "paz_y_salvo") {
+    cuerpo = `${cab("PAZ Y SALVO", `<div class="consec">${esc(t.consecutivo)}</div>`)}
+      <div class="cuerpo"><p>Valledupar, ${esc(fecha)}</p><p style="text-align:center">EL GERENTE DE RADIO TAXI UPAR LIMITADA</p>
+      <p style="text-align:center">CERTIFICA:</p>
+      <p>Que el vehículo identificado con las placas <strong>${esc(t.placa)}</strong>, de la modalidad ${esc(t.modalidad.toLowerCase())}, se encuentra a paz y salvo por todo concepto en la empresa.</p>
+      <p style="font-size:13px">Válido por ${VIGENCIA_PAZ_Y_SALVO} días a partir de su expedición.</p><p>Atentamente,</p>${firma}${verif}</div>${pie}`;
+  } else {
+    const filas = tipo.requisitos.map(r => { const d = t.documentos[r.id] || {}; const e = evaluarRequisito(r, t);
+      return `<tr><td>${esc(r.nombre)}</td><td>${esc(d.numero || "")}</td><td>${d.vencimiento ? fechaCorta(d.vencimiento) : ""}</td><td>${d.consultaRunt ? fechaCorta(d.consultaRunt) : ""}</td><td>${esc(e.texto)}</td></tr>`; }).join("");
+    const partes = tipo.partes.map(p => { const d = t.partes[p] || {};
+      return `<tr><td><strong>${nombreParte(p)}</strong></td><td>${esc(d.nombre)}</td><td>${esc(d.documento)}</td><td>${esc(d.celular)}</td><td>${esc(d.direccion)}</td></tr>`; }).join("");
+    cuerpo = `${cab("CONSTANCIA DE TRÁMITE", `<div style="text-align:right;font-weight:700">${esc(t.numero)}</div>`)}
+      <div class="cuerpo" style="font-size:13px;line-height:1.5"><p>Valledupar, ${esc(fecha)}</p>
+      <p><strong>${esc(tipo.nombre)}</strong> · Vehículo <strong>${esc(t.placa)}</strong> · Modalidad ${esc(t.modalidad)}<br>
+      Autoridad: ${esc(tipo.autoridad[t.modalidad])} · Norma: ${esc(tipo.norma[t.modalidad])}</p>
+      <table class="lista"><tr><th>Parte</th><th>Nombre</th><th>Documento</th><th>Celular</th><th>Dirección</th></tr>${partes}</table><br>
+      <table class="lista"><tr><th>Requisito</th><th>Número</th><th>Vence</th><th>Consulta RUNT</th><th>Estado</th></tr>${filas}</table>
+      ${t.radicadoAutoridad ? `<p>Radicado ante la autoridad N.º ${esc(t.radicadoAutoridad.numero)} del ${fechaCorta(t.radicadoAutoridad.fecha)}.</p>` : ""}
+      <br><table class="lista"><tr><th colspan="2">Trazabilidad</th></tr>${filasTrazabilidad(t).map(([k, v]) => `<tr><td style="width:32%">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+      ${firma}${verif}</div>${pie}`;
+  }
+  return `<div class="doc">${cuerpo}</div>`;
+}
+
+function montarDocumento(contenedor, t) {
+  contenedor.innerHTML = htmlDocumento(t);
+  const qr = contenedor.querySelector("#qr");
+  if (window.QRCode && qr) {
+    // qrcodejs deja un <img> sin src que hace fallar a html2canvas; se usa la imagen ya dibujada en su canvas.
+    const tmp = document.createElement("div");
+    new QRCode(tmp, { text: `RDI|${t.numero}|${t.placa}|${t.codigo}`, width: 84, height: 84 });
+    const canvas = tmp.querySelector("canvas");
+    if (canvas) { const img = new Image(84, 84); img.alt = "Código QR de verificación"; img.src = canvas.toDataURL("image/png"); qr.appendChild(img); }
+  }
+  return contenedor.firstElementChild;
+}
+
+function imprimir(t) {
+  montarDocumento(document.getElementById("impresion"), t);
+  setTimeout(() => window.print(), 150);
+}
+
+const nombrePdf = t => `${tipoDe(t).formato || "Constancia"}_${t.placa}_${t.consecutivo || t.numero}.pdf`;
+
+async function generarPdf(t) {
+  if (!window.html2pdf) return null;
+  const caja = document.createElement("div");
+  caja.style.cssText = "position:fixed;left:-10000px;top:0;width:760px;background:#fff";
+  document.body.appendChild(caja);
+  try {
+    const el = montarDocumento(caja, t);
+    return await html2pdf().set({ margin: 10, filename: nombrePdf(t), html2canvas: { scale: 2, backgroundColor: "#ffffff" }, jsPDF: { format: "letter" } })
+      .from(el).outputPdf("blob");
+  } finally { caja.remove(); }
+}
+
+const blobABase64 = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = mal; r.readAsDataURL(b); });
+
+async function enviarPorCorreo(t, para, mensaje) {
+  const tipo = tipoDe(t);
+  const asunto = `${tipo.nombre} ${t.placa} – ${EMPRESA.nombre}`;
+  const texto = `${mensaje ? mensaje + "\n\n" : ""}Adjuntamos el documento ${tipo.nombre} del vehículo ${t.placa} (${t.numero}), legalizado por ${t.decididoPor} el ${fechaLarga(t.aprobadoEn)}.\nCódigo de verificación: ${t.codigo}\n\n${EMPRESA.nombre} · ${EMPRESA.correo}`;
+  aviso("Preparando el PDF…");
+  let pdf = null;
+  try { pdf = await generarPdf(t); } catch { pdf = null; }
+  const webhook = datos.config.webhookCorreo;
+  let medio;
+  if (webhook && pdf) {
+    try {
+      const resp = await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json", "X-RDI-Clave": datos.config.claveCorreo || "" },
+        body: JSON.stringify({ para, asunto, texto, archivo: { nombre: nombrePdf(t), tipo: "application/pdf", base64: await blobABase64(pdf) },
+          tramite: t.numero, placa: t.placa, codigo: t.codigo, enviadoPor: sesion.nombre }) });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      medio = "automatico";
+    } catch (err) {
+      registrar("Error al enviar correo", `${t.numero} · ${para} · ${err.message}`, t.id); guardar();
+      aviso("No se pudo enviar el correo. Revise la conexión o el webhook y vuelva a intentar.");
+      return;
+    }
+  } else {
+    if (pdf) { const a = document.createElement("a"); a.href = URL.createObjectURL(pdf); a.download = nombrePdf(t); a.click(); }
+    const a = document.createElement("a");
+    a.href = `mailto:${encodeURIComponent(para)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto + "\n\n(Adjunte el PDF descargado: " + nombrePdf(t) + ")")}`;
+    a.click();
+    medio = "manual";
+  }
+  t.correos ||= [];
+  t.correos.push({ para, en: ahora(), por: sesion.nombre, medio });
+  historia(t, `${medio === "automatico" ? "Envió por correo" : "Preparó correo (adjunto manual)"} a ${para}`);
+  registrar("Enviar por correo", `${t.numero} · ${para} · ${medio}`, t.id);
+  guardar(); pintar();
+  aviso(medio === "automatico" ? `Correo enviado a ${para}.` : "PDF descargado. Adjúntelo en el correo que se abrió.");
+}
+
+/* ---------- Eventos ---------- */
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-vista],[data-accion],[data-abrir],[data-quitar-req],[data-ver-archivo],[data-filtro-estado]");
+  if (!el) return;
+  if (el.dataset.vista) { e.preventDefault(); irA(el.dataset.vista); }
+  else if (el.dataset.accion) { e.preventDefault(); await accion(el.dataset.accion); }
+  else if (el.dataset.abrir) irA("detalle", el.dataset.abrir);
+  else if (el.dataset.filtroEstado) { e.preventDefault(); filtro.estado = el.dataset.filtroEstado; pintar(); }
+  else if (el.dataset.verArchivo) {
+    e.preventDefault();
+    const blob = await archivos.traer(el.dataset.verArchivo);
+    if (!blob) return aviso("El archivo no está en este navegador.");
+    window.open(URL.createObjectURL(blob), "_blank", "noopener");
+  } else if (el.dataset.quitarReq) {
+    const [cid, rid] = el.dataset.quitarReq.split("|");
+    const c = datos.catalogo.find(x => x.id === cid); const r = c.requisitos.find(x => x.id === rid);
+    const ok = await pedir({ titulo: "Quitar requisito", texto: `¿Quitar "${r.nombre}" de ${c.nombre}? Los trámites en curso dejarán de exigirlo.`, boton: "Quitar", peligro: true });
+    if (!ok) return;
+    c.requisitos = c.requisitos.filter(x => x.id !== rid);
+    registrar("Quitar requisito", `${c.nombre} · ${r.nombre}`); guardar(); pintar();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("tr[data-abrir]")) irA("detalle", e.target.dataset.abrir);
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "buscar") { filtro.texto = e.target.value; const pos = e.target.selectionStart; pintar(); const b = document.getElementById("buscar"); b.focus(); b.setSelectionRange(pos, pos); }
+});
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "filtroEstado") { filtro.estado = el.value; pintar(); }
+  else if (el.form?.id === "formNuevo" && (el.name === "tipoId" || el.name === "modalidad")) infoTipo();
+  else if (el.dataset.verificar) {
+    const t = datos.tramites.find(x => x.id === tramiteAbierto);
+    const rq = tipoDe(t).requisitos.find(r => r.id === el.dataset.verificar);
+    t.documentos[rq.id] = el.checked ? { confirmado: true, verificadoPor: sesion.nombre, verificadoEn: ahora() } : {};
+    historia(t, `${el.checked ? "Verificó" : "Quitó la verificación de"}: ${rq.nombre}`);
+    registrar("Verificación interna", `${t.numero} · ${rq.nombre} · ${el.checked ? "sí" : "no"}`, t.id); guardar(); pintar();
+  }
+});
+
+document.addEventListener("submit", async e => {
+  const f = e.target;
+  if (f.id === "dialogoForm") return;
+  e.preventDefault();
+
+  if (f.id === "formLogin") {
+    const u = datos.usuarios.find(x => x.id === f.querySelector("#loginUsuario").value);
+    const err = document.getElementById("loginError");
+    if (!u || !(await pinValido(u, f.querySelector("#loginPin").value))) {
+      err.textContent = "PIN incorrecto."; err.classList.remove("oculto"); return;
+    }
+    sesion = { id: u.id, nombre: u.nombre, rol: u.rol };
+    sessionStorage.setItem("rdi_sesion", u.id);
+    registrar("Entrar", ROLES[u.rol]); guardar(); mostrarApp(); return;
+  }
+
+  if (f.id === "formNuevo") {
+    const placa = normalizarPlaca(f.placa.value);
+    const err = document.getElementById("nuevoError");
+    if (!placa) { err.textContent = "Placa inválida. Use el formato ABC-123."; err.classList.remove("oculto"); f.placa.focus(); return; }
+    const abierto = datos.tramites.find(t => t.placa === placa && t.tipoId === f.tipoId.value && (t.estado === "radicado" || t.estado === "revision"));
+    if (abierto) { err.innerHTML = `Ya existe el trámite <a href="#" data-abrir="${esc(abierto.id)}">${esc(abierto.numero)}</a> en curso para esa placa.`; err.classList.remove("oculto"); return; }
+    const t = crearTramite(f.tipoId.value, f.modalidad.value, placa);
+    irA("detalle", t.id); aviso(`Trámite ${t.numero} radicado.`); return;
+  }
+
+  if (f.dataset.parte) {
+    const t = datos.tramites.find(x => x.id === tramiteAbierto);
+    const d = Object.fromEntries(CAMPOS_PARTE.map(([k]) => [k, f[k].value.trim()]));
+    d.verificada = f.verificada.checked;
+    if (d.celular && !/^3\d{9}$/.test(d.celular.replace(/\D/g, ""))) { aviso("El celular debe tener 10 dígitos y empezar por 3."); return; }
+    if (d.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.correo)) { aviso("Correo inválido."); return; }
+    if (d.verificada && !CAMPOS_PARTE.every(([k, , ob]) => !ob || d[k])) { aviso("Complete los datos obligatorios antes de marcarlos como verificados."); return; }
+    t.partes[f.dataset.parte] = d;
+    historia(t, `Actualizó los datos del ${nombreParte(f.dataset.parte).toLowerCase()}`);
+    registrar("Actualizar datos", `${t.numero} · ${nombreParte(f.dataset.parte)} · ${d.nombre}`, t.id);
+    guardar(); pintar(); aviso("Datos guardados."); return;
+  }
+
+  if (f.dataset.req) {
+    const t = datos.tramites.find(x => x.id === tramiteAbierto);
+    const rq = tipoDe(t).requisitos.find(r => r.id === f.dataset.req);
+    const d = { ...(t.documentos[rq.id] || {}) };
+    const file = f.archivo.files[0];
+    if (file) {
+      if (file.size > MAX_ARCHIVO) { aviso("El archivo supera 8 MB."); return; }
+      if (!/^(application\/pdf|image\/)/.test(file.type)) { aviso("Solo PDF o imagen."); return; }
+      const id = nuevoId("arc");
+      try { await archivos.poner(id, file); } catch { aviso("No se pudo guardar el archivo."); return; }
+      Object.assign(d, { archivoId: id, nombreArchivo: file.name, cargadoPor: sesion.nombre, cargadoEn: ahora() });
+    }
+    d.numero = f.numero.value.trim();
+    if (f.vencimiento) d.vencimiento = f.vencimiento.value;
+    if (f.consultaRunt) {
+      if (f.consultaRunt.value > hoy()) { aviso("La fecha de consulta en el RUNT no puede ser futura."); return; }
+      d.consultaRunt = f.consultaRunt.value;
+    }
+    t.documentos[rq.id] = d;
+    const ev = evaluarRequisito(rq, t);
+    historia(t, `Actualizó ${rq.nombre} (${ev.texto})`);
+    registrar("Cargar soporte", `${t.numero} · ${rq.nombre} · ${ev.texto}`, t.id);
+    guardar(); pintar(); aviso(`${rq.nombre}: ${ev.texto}`); return;
+  }
+
+  if (f.dataset.agregarReq) {
+    const c = datos.catalogo.find(x => x.id === f.dataset.agregarReq);
+    const nombre = f.nombre.value.trim(); if (!nombre) return;
+    c.requisitos.push(req(nuevoId("rq"), nombre, { vence: f.vence.checked, runt: f.runt.checked, obligatorio: f.obligatorio.checked }));
+    registrar("Agregar requisito", `${c.nombre} · ${nombre}`); guardar(); pintar(); return;
+  }
+
+  if (f.id === "formTipo") {
+    const nombre = f.nombre.value.trim(); if (!nombre) return;
+    const a1 = f.autTaxi.value.trim(), a2 = f.autOtras.value.trim();
+    datos.catalogo.push({ id: nuevoId("tipo"), nombre, formato: null, modalidades: [...MODALIDADES], partes: f.partes.value.split(","),
+      autoridad: { "Taxi urbano": a1, "Intermunicipal": a2, "Especial": a2 },
+      norma: { "Taxi urbano": NORMA_TAXI, "Intermunicipal": NORMA_TAXI, "Especial": NORMA_ESPECIAL },
+      requisitos: [req("pys", "Paz y salvo de la empresa (FR-GH-18)", { tipo: "pazysalvo" })] });
+    registrar("Crear tipo de trámite", nombre); guardar(); pintar(); aviso("Tipo creado. Agregue sus requisitos."); return;
+  }
+
+  if (f.id === "formPin") {
+    const u = datos.usuarios.find(x => x.id === sesion.id);
+    if (!(await pinValido(u, f.actual.value))) { aviso("El PIN actual no es correcto."); return; }
+    if (!/^\d{4,8}$/.test(f.nuevo.value) || f.nuevo.value === "0000") { aviso("Use un PIN de 4 a 8 dígitos distinto de 0000."); return; }
+    u.pin = await hashPin(u.id, f.nuevo.value);
+    registrar("Cambiar PIN", ""); guardar(); f.reset(); aviso("PIN actualizado."); return;
+  }
+
+  if (f.id === "formCorreo") {
+    const url = f.webhook.value.trim();
+    if (url && !/^https:\/\//.test(url)) { aviso("El webhook debe empezar por https://"); return; }
+    datos.config.webhookCorreo = url;
+    if (f.clave.value) datos.config.claveCorreo = f.clave.value;
+    if (url && !datos.config.claveCorreo) { aviso("Falta la clave del webhook."); return; }
+    registrar("Configurar correo", url ? "webhook configurado" : "webhook quitado"); guardar(); aviso("Configuración de correo guardada."); return;
+  }
+
+  if (f.id === "formVerificar") {
+    const c = f.codigo.value.trim().toUpperCase();
+    const t = datos.tramites.find(x => x.codigo === c);
+    document.getElementById("resultadoVerificar").innerHTML = t
+      ? `<div class="aviso ok">Documento auténtico: ${esc(tipoDe(t).nombre)} · ${esc(t.placa)} · ${esc(t.numero)}${t.consecutivo ? " · N.º " + esc(t.consecutivo) : ""} · legalizado por ${esc(t.decididoPor)} el ${fechaLarga(t.aprobadoEn)}.</div>`
+      : `<div class="aviso error">No existe ningún documento legalizado con ese código.</div>`;
+    registrar("Verificar documento", `${c} · ${t ? "válido" : "no encontrado"}`); guardar();
+  }
+});
+
+function mostrarLogin() {
+  document.getElementById("app").classList.add("oculto");
+  document.getElementById("pantallaLogin").classList.remove("oculto");
+  document.getElementById("loginUsuario").innerHTML = datos.usuarios.map(u => `<option value="${esc(u.id)}">${esc(u.nombre)} · ${ROLES[u.rol]}</option>`).join("");
+  document.getElementById("loginPin").value = "";
+  document.getElementById("loginError").classList.add("oculto");
+}
+
+function mostrarApp() {
+  document.getElementById("pantallaLogin").classList.add("oculto");
+  document.getElementById("app").classList.remove("oculto");
+  document.getElementById("usuarioNombre").textContent = sesion.nombre;
+  document.getElementById("usuarioRol").textContent = "· " + ROLES[sesion.rol];
+  irA("lista");
+}
+
+new MutationObserver(() => { if (vistaActual === "nuevo") infoTipo(); }).observe(document.getElementById("vista"), { childList: true });
+
+cargar();
+const sid = sessionStorage.getItem("rdi_sesion");
+const u = sid && datos.usuarios.find(x => x.id === sid);
+if (u) { sesion = { id: u.id, nombre: u.nombre, rol: u.rol }; mostrarApp(); } else mostrarLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{
+  "name": "RDI Trámites · Enviar documento por correo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "enviar-documento",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rdi-administrativo.pages.dev"
+        }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000001",
+      "name": "Webhook enviar-documento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "rdi-enviar-documento"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cambie CLAVE por la misma clave que puso en Trámites > Ajustes > Envío de correos.\nconst CLAVE = 'CAMBIAR_ESTA_CLAVE';\nconst MAX_BYTES = 8 * 1024 * 1024;\nconst req = $input.first().json;\nconst h = req.headers || {};\nconst b = req.body || {};\nconst responder = (status, error) => [{ json: { ok: false, status, error } }];\n\nif (CLAVE === 'CAMBIAR_ESTA_CLAVE' || h['x-rdi-clave'] !== CLAVE) return responder(401, 'Clave inválida');\nconst para = String(b.para || '').trim();\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(para)) return responder(400, 'Correo inválido');\nconst a = b.archivo || {};\nif (a.tipo !== 'application/pdf' || !a.base64) return responder(400, 'Falta el PDF');\nconst buf = Buffer.from(a.base64, 'base64');\nif (buf.length > MAX_BYTES || buf.subarray(0, 4).toString() !== '%PDF') return responder(400, 'PDF inválido o mayor de 8 MB');\nconst nombre = String(a.nombre || 'documento.pdf').replace(/[^\\w.\\-]/g, '_').slice(0, 80);\n\nreturn [{\n  json: {\n    ok: true, para,\n    asunto: String(b.asunto || 'Documento RDI').slice(0, 150),\n    texto: String(b.texto || '').slice(0, 4000),\n    tramite: b.tramite, placa: b.placa, codigo: b.codigo, enviadoPor: b.enviadoPor\n  },\n  binary: { documento: await this.helpers.prepareBinaryData(buf, nombre, 'application/pdf') }\n}];"
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000002",
+      "name": "Validar solicitud",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000003",
+      "name": "¿Válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Radio Taxi Upar <documentosderadiotaxiupar@gmail.com>",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texto }}",
+        "options": {
+          "attachments": "documento",
+          "appendAttribution": false
+        }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000004",
+      "name": "Enviar correo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [660, -100],
+      "credentials": {
+        "smtp": { "name": "Correo RDI Administrativo" }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, para: $('Validar solicitud').item.json.para, codigo: $('Validar solicitud').item.json.codigo } }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000005",
+      "name": "Responder OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [880, -100]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: $json.error } }}",
+        "options": { "responseCode": "={{ $json.status }}" }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000006",
+      "name": "Responder error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [660, 100]
+    }
+  ],
+  "connections": {
+    "Webhook enviar-documento": { "main": [[{ "node": "Validar solicitud", "type": "main", "index": 0 }]] },
+    "Validar solicitud": { "main": [[{ "node": "¿Válida?", "type": "main", "index": 0 }]] },
+    "¿Válida?": {
+      "main": [
+        [{ "node": "Enviar correo", "type": "main", "index": 0 }],
+        [{ "node": "Responder error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Enviar correo": { "main": [[{ "node": "Responder OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}
