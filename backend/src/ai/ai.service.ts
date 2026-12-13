@@ -20,7 +20,11 @@ constructor(private readonly configService: ConfigService) {
   const apiKey = this.configService.get<string>('GEMINI_API_KEY');
   if (apiKey) {
     const genAI = new GoogleGenerativeAI(apiKey);
-    this.model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    // gemini-1.5-flash fue retirado por Google; el modelo se puede cambiar
+    // con GEMINI_MODEL sin tocar codigo.
+    const modelName =
+      this.configService.get<string>('GEMINI_MODEL') || 'gemini-2.5-flash';
+    this.model = genAI.getGenerativeModel({ model: modelName });
   } else {
     this.model = null;
     this.logger.warn(
