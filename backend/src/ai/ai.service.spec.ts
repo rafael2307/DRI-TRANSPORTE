@@ -5,11 +5,9 @@ import { AiService } from './ai.service';
 // Mock del SDK de Gemini: nunca queremos que los tests hagan una llamada de
 // red real, y asi podemos controlar exactamente que responde el modelo.
 const mockGenerateContent = jest.fn();
-jest.mock('@google/generative-ai', () => ({
-  GoogleGenerativeAI: jest.fn().mockImplementation(() => ({
-    getGenerativeModel: () => ({
-      generateContent: mockGenerateContent,
-    }),
+jest.mock('@google/genai', () => ({
+  GoogleGenAI: jest.fn().mockImplementation(() => ({
+    models: { generateContent: mockGenerateContent },
   })),
 }));
 
@@ -115,9 +113,7 @@ describe('AiService', () => {
 
                   it('usa la respuesta de Gemini para extraer el destino', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: {
-                        text: () => '{"serviceType": "URBAN", "destination": "Chapinero", "isAirport": false}',
-                      },
+                      text: '{"serviceType": "URBAN", "destination": "Chapinero", "isAirport": false}',
                     });
 
                      const result = await service.extractTripDetails('Voy a Chapinero');
@@ -130,7 +126,7 @@ describe('AiService', () => {
 
                   it('cae de vuelta al modo simulado si Gemini responde algo invalido', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: { text: () => 'esto no es JSON' },
+                      text: 'esto no es JSON',
                     });
 
                      const result = await service.extractTripDetails('Necesito un viaje intermunicipal');
@@ -148,7 +144,7 @@ describe('AiService', () => {
 
                   it('usa Gemini para responder consultas de soporte al conductor', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: { text: () => 'Respuesta real de Gemini' },
+                      text: 'Respuesta real de Gemini',
                     });
 
                      const result = await service.getConductorSupport('Como retiro?');
@@ -158,7 +154,7 @@ describe('AiService', () => {
 
                   it('usa Gemini para traducir mensajes', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: { text: () => 'Hello driver' },
+                      text: 'Hello driver',
                     });
 
                      const result = await service.translateMessage('Hola conductor');
@@ -168,7 +164,7 @@ describe('AiService', () => {
 
                   it('usa Gemini para generar el chequeo de bienestar', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: { text: () => 'Como vas? Todo bien por alla?' },
+                      text: 'Como vas? Todo bien por alla?',
                     });
 
                      const message = await service.getWellnessCheckInPrompt('SCHEDULED');
@@ -179,7 +175,7 @@ describe('AiService', () => {
 
                   it('usa Gemini para evaluar si una respuesta es preocupante', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: { text: () => 'SI' },
+                      text: 'SI',
                     });
 
                      const result = await service.assessWellnessResponse('no doy mas, estoy fatal');
@@ -198,7 +194,7 @@ describe('AiService', () => {
 
                   it('usa Gemini para el chat con el pasajero', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: { text: () => 'Ya casi llegamos, tranquilo!' },
+                      text: 'Ya casi llegamos, tranquilo!',
                     });
 
                      const reply = await service.chatWithPassenger('falta mucho?');
@@ -218,7 +214,7 @@ describe('AiService', () => {
 
                   it('usa Gemini para generar el resumen del viaje', async () => {
                     mockGenerateContent.mockResolvedValue({
-                      response: { text: () => 'Que viaje tan tranquilo, gracias por confiar en nosotros!' },
+                      text: 'Que viaje tan tranquilo, gracias por confiar en nosotros!',
                     });
 
                      const summary = await service.generateTripSummary({

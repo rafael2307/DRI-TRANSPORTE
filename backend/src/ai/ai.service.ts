@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 
 // Precios base por tipo de servicio. Esta es una regla de negocio: la tarifa
 // siempre sale de esta tabla, Gemini solo se usa para interpretar el texto
@@ -14,27 +14,37 @@ const BASE_PRICES: Record<string, number> = {
 @Injectable()
   export class AiService {
   private readonly logger = new Logger(AiService.name);
-  private readonly model: ReturnType<GoogleGenerativeAI['getGenerativeModel']> | null;
+  private readonly ai: GoogleGenAI | null;
+  private readonly modelName: string;
 
 constructor(private readonly configService: ConfigService) {
   const apiKey = this.configService.get<string>('GEMINI_API_KEY');
   if (apiKey) {
-    const genAI = new GoogleGenerativeAI(apiKey);
+    this.ai = new GoogleGenAI({ apiKey });
     // gemini-1.5-flash fue retirado por Google; el modelo se puede cambiar
     // con GEMINI_MODEL sin tocar codigo.
-    const modelName =
+    this.modelName =
       this.configService.get<string>('GEMINI_MODEL') || 'gemini-2.5-flash';
-    this.model = genAI.getGenerativeModel({ model: modelName });
   } else {
-    this.model = null;
+    this.ai = null;
+    this.modelName = '';
     this.logger.warn(
       'GEMINI_API_KEY no configurada: AiService funciona en modo simulado, sin llamadas reales a Gemini.',
       );
   }
 }
 
+// Unico punto de contacto con el SDK de Gemini: devuelve el texto generado.
+private async generate(prompt: string): Promise<string> {
+  const response = await this.ai!.models.generateContent({
+    model: this.modelName,
+    contents: prompt,
+  });
+  return response.text ?? '';
+}
+
 async extractTripDetails(text: string) {
-  if (this.model) {
+  if (this.ai) {
     try {
       return await this.extractTripDetailsWithGemini(text);
     } catch (error) {
@@ -54,8 +64,8 @@ private async extractTripDetailsWithGemini(text: string) {
 
           Pedido del pasajero: "${text}"`;
 
-  const result = await this.model!.generateContent(prompt);
-  const raw = result.response.text().trim();
+  const result = await this.generate(prompt);
+  const raw = result.trim();
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {
     throw new Error(`Respuesta de Gemini sin JSON reconocible: ${raw}`);
@@ -102,11 +112,11 @@ private extractTripDetailsSimulated(text: string) {
 }
 
   async getConductorSupport(query: string) {
-    if (this.model) {
+    if (this.ai) {
       try {
         const prompt = `Eres el asistente de soporte para conductores de una app de transporte de pasajeros en Colombia, similar a Uber o Didi. Responde de forma breve, clara y amable en espanol a esta consulta del conductor: "${query}"`;
-        const result = await this.model.generateContent(prompt);
-        return { answer: result.response.text().trim() };
+        const result = await this.generate(prompt);
+        return { answer: result.trim() };
       } catch (error) {
         this.logger.error(
           `Fallo la consulta a Gemini, se usa la respuesta simulada como respaldo: ${error}`,
@@ -119,11 +129,11 @@ private extractTripDetailsSimulated(text: string) {
   }
 
 async translateMessage(text: string) {
-  if (this.model) {
+  if (this.ai) {
     try {
       const prompt = `Traduce el siguiente mensaje al ingles. Responde solo con la traduccion, sin explicaciones ni comillas: ${text}`;
-      const result = await this.model.generateContent(prompt);
-      return result.response.text().trim();
+      const result = await this.generate(prompt);
+      return result.trim();
     } catch (error) {
       this.logger.error(
         `Fallo la traduccion con Gemini, se usa el modo simulado como respaldo: ${error}`,
@@ -138,11 +148,11 @@ async translateMessage(text: string) {
 // ahora solo SCHEDULED) queda como parametro para cuando se agreguen mas
 // disparadores basados en patron de manejo.
 async getWellnessCheckInPrompt(reason: string): Promise<string> {
-  if (this.model) {
+  if (this.ai) {
     try {
       const prompt = `Eres el asistente de bienestar para conductores de una app de transporte de pasajeros en Colombia. Genera un mensaje corto, calido y nada alarmante para chequear como esta el conductor durante un viaje activo (por ejemplo, preguntar si necesita una pausa). No suenes como un formulario ni uses la palabra "${reason}". Responde solo con el mensaje, sin comillas ni explicaciones.`;
-      const result = await this.model.generateContent(prompt);
-      return result.response.text().trim();
+      const result = await this.generate(prompt);
+      return result.trim();
     } catch (error) {
       this.logger.error(
         `Fallo al generar el chequeo de bienestar con Gemini, se usa el mensaje simulado como respaldo: ${error}`,
@@ -166,11 +176,11 @@ private getWellnessCheckInPromptSimulated(): string {
 // resultado solo se usa para dejarlo marcado en el registro auditable, no
 // dispara ninguna accion automatica.
 async assessWellnessResponse(response: string): Promise<{ flagged: boolean }> {
-  if (this.model) {
+  if (this.ai) {
     try {
       const prompt = `Un conductor de una app de transporte respondio esto a un chequeo de bienestar durante un viaje: "${response}". Responde SOLO con la palabra SI si el texto sugiere que el conductor esta cansado, no se siente bien, o necesita ayuda o una pausa. Responde SOLO con la palabra NO en cualquier otro caso.`;
-      const result = await this.model.generateContent(prompt);
-      const raw = result.response.text().trim().toUpperCase();
+      const result = await this.generate(prompt);
+      const raw = result.trim().toUpperCase();
       return { flagged: raw.startsWith('SI') };
     } catch (error) {
       this.logger.error(
@@ -202,11 +212,11 @@ private assessWellnessResponseSimulated(response: string): { flagged: boolean } 
 // PassengerAssistantService) — acá no se valida ningún consentimiento, eso
 // es responsabilidad de quien llama.
 async chatWithPassenger(message: string): Promise<string> {
-  if (this.model) {
+  if (this.ai) {
     try {
       const prompt = `Eres el asistente de viaje para pasajeros de una app de transporte en Colombia, similar a Uber o Didi. Responde de forma breve, amable y natural en espanol a este mensaje del pasajero durante su viaje: "${message}"`;
-      const result = await this.model.generateContent(prompt);
-      return result.response.text().trim();
+      const result = await this.generate(prompt);
+      return result.trim();
     } catch (error) {
       this.logger.error(
         `Fallo el chat con el pasajero via Gemini, se usa la respuesta simulada como respaldo: ${error}`,
@@ -229,11 +239,11 @@ async generateTripSummary(trip: {
   fare: number;
   serviceType: string;
 }): Promise<string> {
-  if (this.model) {
+  if (this.ai) {
     try {
       const prompt = `Eres el asistente de una app de transporte de pasajeros en Colombia. Genera un mensaje corto y calido (2 o 3 frases) resumiendo un viaje que acaba de terminar, de "${trip.pickupLocationName}" a "${trip.destinationName}", tipo de servicio "${trip.serviceType}", con una tarifa de $${trip.fare}. Agradece al pasajero por viajar. Responde solo con el mensaje, sin comillas ni explicaciones.`;
-      const result = await this.model.generateContent(prompt);
-      return result.response.text().trim();
+      const result = await this.generate(prompt);
+      return result.trim();
     } catch (error) {
       this.logger.error(
         `Fallo la generacion del resumen de viaje con Gemini, se usa el resumen simulado como respaldo: ${error}`,
