@@ -4,7 +4,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 
-const URL_APP = "file://" + path.resolve(__dirname, "..", "index.html");
+const URL_APP = "file://" + path.resolve(process.env.RUTA_APP || path.join(__dirname, "..", "index.html"));
 const CAPTURAS = process.argv[2];
 const PDF = path.join(os.tmpdir(), "soporte_prueba.pdf");
 fs.writeFileSync(PDF, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
