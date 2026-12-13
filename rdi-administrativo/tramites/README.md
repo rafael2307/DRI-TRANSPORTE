@@ -17,10 +17,19 @@ Página responsiva para radicar, validar, aprobar, imprimir y enviar por correo 
   valor, forma de pago, a quién se entregó) y envíos por correo. Todo queda además en la *Bitácora*.
 
 ## Correo
-En *Ajustes* (solo el dueño) se pone la URL del webhook de n8n. Recibe por POST:
-`{ para, asunto, texto, archivo: { nombre, tipo, base64 }, tramite, placa, codigo, enviadoPor }`
-y debe enviarlo con la credencial SMTP "Correo RDI Administrativo". Sin webhook, la página descarga el PDF y abre el
-programa de correo para adjuntarlo a mano.
+Flujo listo para importar: `n8n/enviar_documento.workflow.json`. El webhook valida la clave, el correo y que el
+adjunto sea un PDF de máximo 8 MB, y solo acepta llamadas desde `rdi-administrativo.pages.dev`.
+
+1. En n8n: *Import from file* → elegir el JSON.
+2. En el nodo **Validar solicitud**, cambiar `CAMBIAR_ESTA_CLAVE` por una clave larga. Mientras no se cambie, el flujo
+   rechaza todo.
+3. En **Enviar correo**, elegir la credencial "Correo RDI Administrativo" (necesita la contraseña de aplicación de Google).
+4. Activar el flujo y copiar la *Production URL* del webhook.
+5. En la página: *Ajustes → Envío de correos*, pegar la URL y la misma clave (solo el dueño).
+
+La página envía por POST, con la cabecera `X-RDI-Clave`:
+`{ para, asunto, texto, archivo: { nombre, tipo, base64 }, tramite, placa, codigo, enviadoPor }`.
+Sin webhook, descarga el PDF y abre el programa de correo para adjuntarlo a mano.
 
 ## Limitaciones de la fase 1
 - Los datos se guardan en el navegador (localStorage e IndexedDB). Para compartirlos entre equipos hay que

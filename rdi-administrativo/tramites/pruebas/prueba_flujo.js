@@ -167,10 +167,16 @@ async function llenarParte(p, parte, datos) {
   ok(await p.locator("[data-accion=dar-salida]").count() === 0, "No se puede dar salida dos veces");
 
   console.log("Envío por correo (webhook n8n simulado)");
-  let enviado = null;
-  await p.route("https://n8n.prueba.local/**", async r => { enviado = JSON.parse(r.request().postData()); await r.fulfill({ status: 200, body: "{}" }); });
+  let enviado = null, claveRecibida = null;
+  await p.route("https://n8n.prueba.local/**", async r => {
+    claveRecibida = r.request().headers()["x-rdi-clave"];
+    enviado = JSON.parse(r.request().postData()); await r.fulfill({ status: 200, body: "{}" });
+  });
   await p.click("nav [data-vista=ajustes]");
-  await p.fill("#formCorreo input", "https://n8n.prueba.local/webhook/enviar-documento");
+  await p.fill("#formCorreo input[name=webhook]", "https://n8n.prueba.local/webhook/enviar-documento");
+  await p.click("#formCorreo button");
+  ok(await p.locator(".toast", { hasText: "Falta la clave" }).count() === 1, "Exige la clave del webhook");
+  await p.fill("#formCorreo input[name=clave]", "clave-prueba-123");
   await p.click("#formCorreo button");
   await p.click("nav [data-vista=lista]");
   await p.click(`tr[data-abrir]:has-text("${numeroRenovacion}")`);
@@ -179,6 +185,7 @@ async function llenarParte(p, parte, datos) {
   await p.click("#dialogoForm button[value=ok]");
   await p.waitForFunction(() => document.body.innerText.includes("Correo enviado"), null, { timeout: 30000 });
   ok(enviado && enviado.para === "propietario@correo.com" && enviado.archivo.base64.length > 1000, "El webhook recibe el PDF adjunto");
+  ok(claveRecibida === "clave-prueba-123", "El webhook recibe la clave en la cabecera X-RDI-Clave");
   ok(enviado && Buffer.from(enviado.archivo.base64, "base64").slice(0, 4).toString() === "%PDF", "El adjunto es un PDF válido");
   ok((await p.locator("h2:has-text('Trazabilidad') + .tarjeta").innerText()).includes("propietario@correo.com"), "El envío queda en la trazabilidad");
   if (enviado && CAPTURAS) fs.writeFileSync(path.join(CAPTURAS, enviado.archivo.nombre), Buffer.from(enviado.archivo.base64, "base64"));

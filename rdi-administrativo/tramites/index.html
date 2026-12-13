@@ -649,8 +649,10 @@ function vistaAjustes() {
     ${sesion.rol === "dueno" ? `<div class="tarjeta"><h2>Envío de correos</h2>
       <p class="muted chico">Dirección del webhook de n8n que envía el correo con el PDF adjunto (credencial "Correo RDI Administrativo").
       Si está vacío, el sistema descarga el PDF y abre su programa de correo para adjuntarlo a mano.</p>
-      <form id="formCorreo" class="fila"><input name="webhook" type="url" placeholder="https://…/webhook/enviar-documento" value="${esc(datos.config.webhookCorreo)}" style="flex:1;min-width:220px">
-        <button class="btn primario">Guardar</button></form></div>` : ""}
+      <form id="formCorreo" class="rejilla">
+        <label class="campo">Webhook<input name="webhook" type="url" placeholder="https://…/webhook/enviar-documento" value="${esc(datos.config.webhookCorreo)}"></label>
+        <label class="campo">Clave del webhook (la misma del flujo en n8n)<input name="clave" type="password" autocomplete="off" placeholder="${datos.config.claveCorreo ? "•••••• (guardada)" : ""}"></label>
+        <div style="grid-column:1/-1"><button class="btn primario">Guardar</button></div></form></div>` : ""}
     ${sesion.rol === "dueno" ? `<div class="tarjeta"><h2>Copia de seguridad</h2>
       <p class="muted chico">Descarga los trámites, requisitos y bitácora (sin los archivos adjuntos).</p>
       <button class="btn" data-accion="respaldo">Descargar respaldo</button></div>` : ""}`;
@@ -792,7 +794,7 @@ async function accion(nombre) {
       return;
     }
     case "respaldo": {
-      const b = new Blob([JSON.stringify({ ...datos, usuarios: datos.usuarios.map(u => ({ ...u, pin: undefined })) }, null, 2)], { type: "application/json" });
+      const b = new Blob([JSON.stringify({ ...datos, usuarios: datos.usuarios.map(u => ({ ...u, pin: undefined })), config: { ...datos.config, claveCorreo: undefined } }, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `respaldo-tramites-${hoy()}.json`; a.click();
       registrar("Descargar respaldo", ""); guardar(); return;
     }
@@ -883,7 +885,7 @@ async function enviarPorCorreo(t, para, mensaje) {
   let medio;
   if (webhook && pdf) {
     try {
-      const resp = await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" },
+      const resp = await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json", "X-RDI-Clave": datos.config.claveCorreo || "" },
         body: JSON.stringify({ para, asunto, texto, archivo: { nombre: nombrePdf(t), tipo: "application/pdf", base64: await blobABase64(pdf) },
           tramite: t.numero, placa: t.placa, codigo: t.codigo, enviadoPor: sesion.nombre }) });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -1046,6 +1048,8 @@ document.addEventListener("submit", async e => {
     const url = f.webhook.value.trim();
     if (url && !/^https:\/\//.test(url)) { aviso("El webhook debe empezar por https://"); return; }
     datos.config.webhookCorreo = url;
+    if (f.clave.value) datos.config.claveCorreo = f.clave.value;
+    if (url && !datos.config.claveCorreo) { aviso("Falta la clave del webhook."); return; }
     registrar("Configurar correo", url ? "webhook configurado" : "webhook quitado"); guardar(); aviso("Configuración de correo guardada."); return;
   }
 
